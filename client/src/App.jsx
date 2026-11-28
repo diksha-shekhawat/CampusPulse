@@ -11,6 +11,7 @@ import { useState, useEffect } from "react";
 import { BrowserRouter, Routes, Route, Link, NavLink, useNavigate, useLocation } from "react-router-dom";
 import { AuthProvider, useAuth } from "./context/AuthContext";
 import { API_BASE_URL } from "./config/api";
+import { LoginPage, RegisterPage, ForgotPasswordPage } from "./components/AuthPages";
 
 // ------------------------------------------------------------------------------
 // Top Navigation Bar
@@ -126,372 +127,6 @@ function HomePage() {
         </p>
       </div>
     </section>
-  );
-}
-
-// ------------------------------------------------------------------------------
-// Student Login & Registration Page
-// ------------------------------------------------------------------------------
-function StudentLoginPage() {
-  const [isRegistering, setIsRegistering] = useState(false);
-  const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    password: "",
-    course: "BTech",
-    enrollmentYear: 2023,
-    passingOutYear: 2027
-  });
-  const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
-
-  const { login, registerStudent } = useAuth();
-  const navigate = useNavigate();
-
-  const handleChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
-  };
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setError("");
-    setLoading(true);
-
-    try {
-      if (isRegistering) {
-        await registerStudent(formData);
-      } else {
-        await login("student", {
-          email: formData.email,
-          password: formData.password
-        });
-      }
-      navigate("/dashboard");
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  return (
-    <div className="container" style={{ maxWidth: "520px" }}>
-      <div className="card">
-        <h2 style={{ marginBottom: "0.5rem" }}>
-          {isRegistering ? "Student Registration" : "Student Login"}
-        </h2>
-        <p style={{ color: "var(--text-muted)", marginBottom: "1.5rem", fontSize: "0.9rem" }}>
-          {isRegistering
-            ? "Create your account using your official college email (@jklu.edu.in)."
-            : "Sign in with your verified college credentials."}
-        </p>
-
-        {error && <div className="alert alert-error">{error}</div>}
-
-        <form onSubmit={handleSubmit}>
-          {isRegistering && (
-            <div className="form-group">
-              <label>Full Name</label>
-              <input
-                type="text"
-                name="name"
-                className="form-control"
-                placeholder="e.g. Aarav Sharma"
-                value={formData.name}
-                onChange={handleChange}
-                required
-              />
-            </div>
-          )}
-
-          <div className="form-group">
-            <label>College Email Address</label>
-            <input
-              type="email"
-              name="email"
-              className="form-control"
-              placeholder="e.g. name@jklu.edu.in"
-              value={formData.email}
-              onChange={handleChange}
-              required
-            />
-          </div>
-
-          {isRegistering && (
-            <>
-              <div className="form-group">
-                <label>Course / Degree</label>
-                <select
-                  name="course"
-                  className="form-control"
-                  value={formData.course}
-                  onChange={handleChange}
-                >
-                  <option value="BTech">B.Tech</option>
-                  <option value="BBA">BBA</option>
-                  <option value="BDes">B.Des</option>
-                  <option value="MDes">M.Des</option>
-                  <option value="MBA">MBA</option>
-                  <option value="MTech">M.Tech</option>
-                  <option value="PhD">Ph.D</option>
-                </select>
-              </div>
-
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem" }}>
-                <div className="form-group">
-                  <label>Enrollment Year</label>
-                  <input
-                    type="number"
-                    name="enrollmentYear"
-                    className="form-control"
-                    value={formData.enrollmentYear}
-                    onChange={handleChange}
-                    required
-                  />
-                </div>
-                <div className="form-group">
-                  <label>Passing Out Year</label>
-                  <input
-                    type="number"
-                    name="passingOutYear"
-                    className="form-control"
-                    value={formData.passingOutYear}
-                    onChange={handleChange}
-                    required
-                  />
-                </div>
-              </div>
-            </>
-          )}
-
-          <div className="form-group">
-            <label>Password</label>
-            <input
-              type="password"
-              name="password"
-              className="form-control"
-              placeholder="Minimum 6 characters"
-              value={formData.password}
-              onChange={handleChange}
-              required
-            />
-          </div>
-
-          <button
-            type="submit"
-            className="btn btn-primary"
-            style={{ width: "100%", marginTop: "0.5rem" }}
-            disabled={loading}
-          >
-            {loading ? "Processing..." : isRegistering ? "Create Account" : "Sign In"}
-          </button>
-        </form>
-
-        <div style={{ marginTop: "1.5rem", textAlign: "center", fontSize: "0.9rem" }}>
-          {isRegistering ? (
-            <span>
-              Already have an account?{" "}
-              <button
-                type="button"
-                onClick={() => { setIsRegistering(false); setError(""); }}
-                style={{ background: "none", border: "none", color: "var(--primary-color)", cursor: "pointer", fontWeight: 600 }}
-              >
-                Sign In
-              </button>
-            </span>
-          ) : (
-            <span>
-              Don't have an account yet?{" "}
-              <button
-                type="button"
-                onClick={() => { setIsRegistering(true); setError(""); }}
-                style={{ background: "none", border: "none", color: "var(--primary-color)", cursor: "pointer", fontWeight: 600 }}
-              >
-                Register as Student
-              </button>
-            </span>
-          )}
-        </div>
-
-        {!isRegistering && (
-          <div style={{ marginTop: "1.5rem", padding: "1rem", backgroundColor: "#f8fafc", borderRadius: "var(--radius)", fontSize: "0.85rem" }}>
-            <strong>💡 Demo Student Credentials:</strong>
-            <br />
-            Email: <code>student@jklu.edu.in</code>
-            <br />
-            Password: <code>Student@123</code>
-          </div>
-        )}
-      </div>
-    </div>
-  );
-}
-
-// ------------------------------------------------------------------------------
-// Organisation Login Page
-// ------------------------------------------------------------------------------
-function OrgLoginPage() {
-  const [organisationId, setOrganisationId] = useState("");
-  const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
-
-  const { login } = useAuth();
-  const navigate = useNavigate();
-
-  const handleLogin = async (e) => {
-    e.preventDefault();
-    setError("");
-    setLoading(true);
-
-    try {
-      await login("organisation", { organisationId, password });
-      navigate("/dashboard");
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  return (
-    <div className="container" style={{ maxWidth: "480px" }}>
-      <div className="card">
-        <h2 style={{ marginBottom: "0.5rem" }}>Organisation Portal</h2>
-        <p style={{ color: "var(--text-muted)", marginBottom: "1.5rem", fontSize: "0.9rem" }}>
-          Log in with your Club / Department Organisation ID and password.
-        </p>
-
-        {error && <div className="alert alert-error">{error}</div>}
-
-        <form onSubmit={handleLogin}>
-          <div className="form-group">
-            <label>Organisation ID</label>
-            <input
-              type="text"
-              className="form-control"
-              placeholder="e.g. acm-student-chapter"
-              value={organisationId}
-              onChange={(e) => setOrganisationId(e.target.value)}
-              required
-            />
-          </div>
-
-          <div className="form-group">
-            <label>Password</label>
-            <input
-              type="password"
-              className="form-control"
-              placeholder="Enter password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-            />
-          </div>
-
-          <button
-            type="submit"
-            className="btn btn-primary"
-            style={{ width: "100%", marginTop: "0.5rem" }}
-            disabled={loading}
-          >
-            {loading ? "Signing in..." : "Organisation Login"}
-          </button>
-        </form>
-
-        <div style={{ marginTop: "1.5rem", padding: "1rem", backgroundColor: "#f8fafc", borderRadius: "var(--radius)", fontSize: "0.85rem" }}>
-          <strong>💡 Seeded Demo Club:</strong>
-          <br />
-          ID: <code>acm-student-chapter</code>
-          <br />
-          Password: <code>Club@123</code>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-// ------------------------------------------------------------------------------
-// Admin Login Page
-// ------------------------------------------------------------------------------
-function AdminLoginPage() {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
-
-  const { login } = useAuth();
-  const navigate = useNavigate();
-
-  const handleLogin = async (e) => {
-    e.preventDefault();
-    setError("");
-    setLoading(true);
-
-    try {
-      await login("admin", { email, password });
-      navigate("/dashboard");
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  return (
-    <div className="container" style={{ maxWidth: "480px" }}>
-      <div className="card">
-        <h2 style={{ marginBottom: "0.5rem" }}>Admin Portal</h2>
-        <p style={{ color: "var(--text-muted)", marginBottom: "1.5rem", fontSize: "0.9rem" }}>
-          University administration login for platform and club management.
-        </p>
-
-        {error && <div className="alert alert-error">{error}</div>}
-
-        <form onSubmit={handleLogin}>
-          <div className="form-group">
-            <label>Admin Email</label>
-            <input
-              type="email"
-              className="form-control"
-              placeholder="admin@jklu.edu.in"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-            />
-          </div>
-
-          <div className="form-group">
-            <label>Password</label>
-            <input
-              type="password"
-              className="form-control"
-              placeholder="Enter admin password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-            />
-          </div>
-
-          <button
-            type="submit"
-            className="btn btn-primary"
-            style={{ width: "100%", marginTop: "0.5rem" }}
-            disabled={loading}
-          >
-            {loading ? "Signing in..." : "Admin Login"}
-          </button>
-        </form>
-
-        <div style={{ marginTop: "1.5rem", padding: "1rem", backgroundColor: "#f8fafc", borderRadius: "var(--radius)", fontSize: "0.85rem" }}>
-          <strong>💡 Seeded Demo Admin:</strong>
-          <br />
-          Email: <code>admin@jklu.edu.in</code>
-          <br />
-          Password: <code>Admin@123</code>
-        </div>
-      </div>
-    </div>
   );
 }
 
@@ -1757,19 +1392,32 @@ function OrganisationPublishingSection() {
 // ------------------------------------------------------------------------------
 // App Root Component
 // ------------------------------------------------------------------------------
+const FULL_BLEED_PATHS = new Set([
+  "/",
+  "/login",
+  "/student/login",
+  "/organisation/login",
+  "/admin/login",
+  "/register",
+  "/forgot-password"
+]);
+
 function AppShell() {
   const { pathname } = useLocation();
-  const isLandingPage = pathname === "/";
+  const hideNavbar = FULL_BLEED_PATHS.has(pathname);
 
   return (
     <>
-      {!isLandingPage && <Navigation />}
+      {!hideNavbar && <Navigation />}
       <main>
         <Routes>
           <Route path="/" element={<HomePage />} />
-          <Route path="/student/login" element={<StudentLoginPage />} />
-          <Route path="/organisation/login" element={<OrgLoginPage />} />
-          <Route path="/admin/login" element={<AdminLoginPage />} />
+          <Route path="/login" element={<LoginPage initialRole="student" />} />
+          <Route path="/student/login" element={<LoginPage initialRole="student" />} />
+          <Route path="/organisation/login" element={<LoginPage initialRole="organisation" />} />
+          <Route path="/admin/login" element={<LoginPage initialRole="admin" />} />
+          <Route path="/register" element={<RegisterPage />} />
+          <Route path="/forgot-password" element={<ForgotPasswordPage />} />
           <Route path="/dashboard" element={<DashboardPage />} />
         </Routes>
       </main>
