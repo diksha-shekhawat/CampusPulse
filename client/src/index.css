@@ -406,9 +406,10 @@ body {
 }
 
 /* ==============================================================================
-   Landing Page (JKLU – Campus Pulse)
+   Landing & Authentication Full-Bleed Shell (JKLU – Campus Pulse)
    ============================================================================== */
-.landing-hero {
+.landing-hero,
+.auth-page {
   position: relative;
   width: 100%;
   min-height: 100vh;
@@ -419,6 +420,9 @@ body {
   background-position: center;
   background-repeat: no-repeat;
   font-family: "Plus Jakarta Sans", var(--font-family);
+}
+
+.landing-hero {
   overflow: hidden;
 }
 
@@ -559,16 +563,6 @@ body {
    Authentication Pages (Login, Registration, Password Recovery)
    ============================================================================== */
 .auth-page {
-  position: relative;
-  width: 100%;
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  background-image: url("/BackgroundImage.webp");
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
-  font-family: "Plus Jakarta Sans", var(--font-family);
   overflow-x: hidden;
 }
 
@@ -962,3 +956,1113 @@ body {
 }
 
 
+
+/* ==============================================================================
+   Campus Pulse Dashboard Layout (3-Column Shell — Deep Navy Sidebar Theme)
+   ============================================================================== */
+.cp-dashboard-shell {
+  display: flex;
+  min-height: 100vh;
+  background: linear-gradient(180deg, #edf2f9 0%, #f5f7fb 100%);
+  font-family: "Plus Jakarta Sans", var(--font-family);
+  color: #0f172a;
+}
+
+/* Left Sidebar (Deep Navy) */
+.cp-sidebar {
+  width: 248px;
+  flex-shrink: 0;
+  background: linear-gradient(180deg, #0d2746 0%, #12345c 52%, #0c223d 100%);
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-direction: column;
+  padding: 1.5rem 1rem 1.25rem;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  color: #ffffff;
+  box-shadow: 4px 0 24px rgba(9, 25, 48, 0.14);
+}
+
+.cp-sidebar-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding-bottom: 1.35rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  margin-bottom: 1rem;
+}
+
+.cp-sidebar-logo-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.94);
+  padding: 0.45rem 0.85rem;
+  border-radius: 14px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+  margin-bottom: 0.65rem;
+}
+
+.cp-sidebar-logo {
+  height: 62px;
+  width: auto;
+  object-fit: contain;
+}
+
+.cp-sidebar-title {
+  font-size: 1.3rem;
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+
+.cp-sidebar-tagline {
+  font-size: 0.74rem;
+  font-weight: 500;
+  color: rgba(226, 232, 240, 0.82);
+  margin-top: 0.22rem;
+}
+
+.cp-sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  flex: 1;
+}
+
+.cp-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 0.78rem;
+  width: 100%;
+  padding: 0.72rem 0.95rem;
+  border-radius: 13px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: rgba(241, 245, 249, 0.84);
+  font-family: inherit;
+  font-size: 0.93rem;
+  font-weight: 500;
+  cursor: pointer;
+  text-align: left;
+  transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.cp-nav-item:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+}
+
+.cp-nav-item.active {
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.08) 100%);
+  border-color: rgba(255, 255, 255, 0.24);
+  color: #ffffff;
+  font-weight: 700;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
+}
+
+.cp-nav-icon {
+  display: inline-flex;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.cp-nav-icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+.cp-sidebar-footer {
+  margin-top: auto;
+  padding-top: 1rem;
+  text-align: center;
+}
+
+.cp-sidebar-campus-art {
+  height: 58px;
+  border-radius: 12px;
+  background-image: linear-gradient(180deg, rgba(13, 39, 70, 0.35), rgba(12, 34, 61, 0.88)), url("/JK-Lakshmipat-University-Jaipur-1024x318.webp");
+  background-size: cover;
+  background-position: center;
+  margin-bottom: 0.55rem;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.cp-sidebar-footer-quote {
+  font-size: 0.8rem;
+  font-weight: 500;
+  font-style: italic;
+  color: rgba(226, 232, 240, 0.88);
+}
+
+/* Main Area + Topbar */
+.cp-main-area {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.cp-topbar {
+  height: 68px;
+  background-color: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid #e2e8f0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0 1.75rem;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
+.cp-search-wrap {
+  position: relative;
+  flex: 1;
+  max-width: 440px;
+}
+
+.cp-search-icon {
+  position: absolute;
+  left: 0.95rem;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 17px;
+  height: 17px;
+  color: #64748b;
+  pointer-events: none;
+}
+
+.cp-search-input {
+  width: 100%;
+  height: 40px;
+  padding: 0 1rem 0 2.55rem;
+  border-radius: 9999px;
+  border: 1px solid #dce5f2;
+  background-color: #ffffff;
+  font-family: inherit;
+  font-size: 0.9rem;
+  color: #0f172a;
+  outline: none;
+  box-shadow: 0 2px 6px rgba(15, 39, 71, 0.04);
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.cp-search-input:focus {
+  border-color: #164675;
+  box-shadow: 0 0 0 3px rgba(22, 70, 117, 0.12);
+}
+
+.cp-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.cp-popover-wrap {
+  position: relative;
+}
+
+.cp-icon-btn {
+  position: relative;
+  width: 38px;
+  height: 38px;
+  border-radius: 9999px;
+  border: 1px solid #e2e8f0;
+  background-color: #ffffff;
+  color: #334e68;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.cp-icon-btn svg {
+  width: 18px;
+  height: 18px;
+}
+
+.cp-notif-dot {
+  position: absolute;
+  top: 7px;
+  right: 8px;
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background-color: #ef4444;
+  border: 1.5px solid #ffffff;
+}
+
+.cp-user-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.2rem 0.45rem 0.2rem 0.2rem;
+  border-radius: 9999px;
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+  cursor: pointer;
+}
+
+.cp-user-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, #164675, #0876d1);
+  color: #ffffff;
+  font-size: 0.8rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cp-chevron-icon {
+  width: 15px;
+  height: 15px;
+  color: #64748b;
+}
+
+.cp-dropdown-card {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 0.5rem);
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.12);
+  z-index: 40;
+  overflow: hidden;
+}
+
+.cp-notif-dropdown {
+  width: 280px;
+}
+
+.cp-user-dropdown {
+  width: 200px;
+}
+
+.cp-dropdown-head {
+  padding: 0.7rem 0.95rem;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #123b65;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.cp-dropdown-empty {
+  padding: 0.9rem;
+  font-size: 0.84rem;
+  color: #64748b;
+}
+
+.cp-notif-list {
+  list-style: none;
+  margin: 0;
+  padding: 0.35rem 0;
+}
+
+.cp-notif-item {
+  padding: 0.55rem 0.95rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  border-bottom: 1px solid #f8fafc;
+}
+
+.cp-notif-item strong {
+  font-size: 0.84rem;
+  color: #0f172a;
+}
+
+.cp-notif-item span {
+  font-size: 0.76rem;
+  color: #64748b;
+}
+
+.cp-user-dropdown-info {
+  padding: 0.75rem 0.95rem;
+  border-bottom: 1px solid #f1f5f9;
+  display: flex;
+  flex-direction: column;
+}
+
+.cp-user-dropdown-info strong {
+  font-size: 0.88rem;
+  color: #0f172a;
+}
+
+.cp-user-dropdown-info span {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #0876d1;
+  margin-top: 0.1rem;
+}
+
+.cp-dropdown-item {
+  width: 100%;
+  text-align: left;
+  padding: 0.6rem 0.95rem;
+  border: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: #334e68;
+  cursor: pointer;
+}
+
+.cp-dropdown-item:hover {
+  background-color: #f8fafc;
+}
+
+.cp-dropdown-item.danger {
+  color: #dc2626;
+}
+
+/* Workspace & Welcome Banner */
+.cp-workspace {
+  padding: 1.35rem 1.75rem 2rem;
+  max-width: 1280px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.cp-welcome-banner {
+  position: relative;
+  border-radius: 18px;
+  overflow: hidden;
+  min-height: 158px;
+  display: flex;
+  align-items: center;
+  background-image: url("/JK-Lakshmipat-University-Jaipur-1024x318.webp");
+  background-size: cover;
+  background-position: center;
+  box-shadow: 0 10px 28px rgba(13, 39, 70, 0.14);
+  margin-bottom: 1.35rem;
+}
+
+.cp-welcome-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(13, 36, 66, 0.93) 0%, rgba(18, 51, 92, 0.8) 44%, rgba(18, 51, 92, 0.18) 100%);
+}
+
+.cp-welcome-content {
+  position: relative;
+  z-index: 1;
+  padding: 1.5rem 2.1rem;
+}
+
+.cp-welcome-eyebrow {
+  font-size: 1.08rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.88);
+  margin-bottom: 0.15rem;
+}
+
+.cp-welcome-title {
+  font-size: clamp(1.55rem, 2.6vw, 2.15rem);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+  margin: 0;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.25);
+}
+
+.cp-welcome-title .landing-title-navy,
+.cp-welcome-title .landing-title-bright {
+  color: #ffffff;
+}
+
+.cp-welcome-sub {
+  display: inline-block;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.92);
+  margin-top: 0.45rem;
+  padding-bottom: 0.3rem;
+  border-bottom: 2px solid rgba(251, 191, 36, 0.65);
+}
+
+/* 2-Column Content Grid */
+.cp-content-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 315px;
+  gap: 1.35rem;
+  align-items: start;
+}
+
+.cp-feed-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+/* Post Card */
+.cp-post-card {
+  background: #ffffff;
+  border: 1px solid #e6edf7;
+  border-radius: 16px;
+  padding: 1.25rem 1.35rem;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+}
+
+.cp-post-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.75rem;
+  margin-bottom: 0.85rem;
+}
+
+.cp-post-author {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.cp-post-avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 9999px;
+  background: #eef4ff;
+  color: #123b65;
+  font-weight: 800;
+  font-size: 1rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  flex-shrink: 0;
+  border: 1px solid #dbe7fa;
+}
+
+.cp-post-avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cp-post-org-row {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.cp-post-org-name {
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: #0f172a;
+  margin: 0;
+}
+
+.cp-verified-dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 15px;
+  height: 15px;
+  border-radius: 9999px;
+  background-color: #2563eb;
+  color: #ffffff;
+}
+
+.cp-verified-dot svg {
+  width: 9px;
+  height: 9px;
+}
+
+.cp-post-meta {
+  font-size: 0.8rem;
+  color: #64748b;
+  margin: 0.1rem 0 0;
+}
+
+.cp-post-type-pill {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #164675;
+  background-color: #eef4ff;
+  padding: 0.25rem 0.65rem;
+  border-radius: 9999px;
+}
+
+.cp-post-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.cp-post-caption {
+  font-size: 0.94rem;
+  line-height: 1.6;
+  color: #1e293b;
+  white-space: pre-wrap;
+  margin: 0;
+}
+
+.cp-post-media {
+  width: 100%;
+  max-height: 360px;
+  object-fit: cover;
+  border-radius: 12px;
+}
+
+/* Navy Event Banner inside PostCard */
+.cp-event-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  background: linear-gradient(125deg, #0f2f52 0%, #164675 55%, #1d5d96 100%);
+  color: #ffffff;
+  border-radius: 14px;
+  padding: 1.1rem 1.25rem;
+}
+
+.cp-event-banner-left {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  min-width: 0;
+}
+
+.cp-event-banner-logo {
+  height: 44px;
+  width: auto;
+  background: rgba(255, 255, 255, 0.94);
+  border-radius: 10px;
+  padding: 0.25rem;
+  flex-shrink: 0;
+}
+
+.cp-event-banner-title-wrap {
+  min-width: 0;
+}
+
+.cp-event-banner-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  margin: 0;
+  color: #ffffff;
+}
+
+.cp-event-ended-pill {
+  display: inline-block;
+  margin-top: 0.3rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  background: rgba(254, 226, 226, 0.95);
+  color: #991b1b;
+  padding: 0.15rem 0.5rem;
+  border-radius: 9999px;
+}
+
+.cp-event-banner-divider {
+  width: 1px;
+  height: 44px;
+  background: rgba(255, 255, 255, 0.28);
+  flex-shrink: 0;
+}
+
+.cp-event-banner-details {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.84rem;
+  color: #e2e8f0;
+  flex-shrink: 0;
+}
+
+.cp-event-detail-row {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.cp-event-detail-row svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+.cp-event-rsvp-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.cp-event-rsvp-count {
+  font-size: 0.84rem;
+  color: #64748b;
+  font-weight: 600;
+}
+
+.cp-rsvp-btn {
+  border: 1px solid #164675;
+  background-color: #164675;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 600;
+  padding: 0.45rem 0.95rem;
+  border-radius: 9999px;
+  cursor: pointer;
+}
+
+.cp-rsvp-btn.registered {
+  background-color: #eef4ff;
+  color: #164675;
+}
+
+.cp-rsvp-btn.cp-rsvp-disabled {
+  background-color: #f1f5f9;
+  border-color: #cbd5e1;
+  color: #64748b;
+  cursor: not-allowed;
+}
+
+/* Poll & Inline Alerts */
+.cp-poll-question {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #0f172a;
+  margin: 0;
+}
+
+.cp-poll-results,
+.cp-poll-options {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.cp-poll-opt-text {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.cp-your-vote {
+  color: #164675;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.cp-poll-opt-count {
+  font-weight: 600;
+  font-size: 0.84rem;
+  color: #475569;
+}
+
+.cp-poll-footnote {
+  font-size: 0.78rem;
+  color: #64748b;
+  margin: 0.15rem 0 0;
+}
+
+.cp-vote-cta {
+  color: #164675;
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+.cp-inline-alert {
+  margin-bottom: 0.75rem;
+  padding: 0.5rem 0.8rem;
+  border-radius: 10px;
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+.cp-inline-alert.success {
+  background-color: #dcfce7;
+  color: #166534;
+  border: 1px solid #bbf7d0;
+}
+
+.cp-inline-alert.error {
+  background-color: #fee2e2;
+  color: #991b1b;
+  border: 1px solid #fca5a5;
+}
+
+/* Post Action Bar */
+.cp-post-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 0.9rem;
+  padding-top: 0.7rem;
+  border-top: 1px solid #f1f5f9;
+}
+
+.cp-action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: transparent;
+  border: none;
+  color: #475569;
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  padding: 0.3rem 0.5rem;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.cp-action-btn:hover {
+  background-color: #f8fafc;
+}
+
+.cp-action-btn svg {
+  width: 18px;
+  height: 18px;
+}
+
+.cp-action-btn.liked {
+  color: #e11d48;
+}
+
+.cp-action-btn.saved {
+  color: #164675;
+}
+
+/* Right Rail Widgets */
+.cp-right-rail {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+.cp-widget-card {
+  background: #ffffff;
+  border: 1px solid #e6edf7;
+  border-radius: 16px;
+  padding: 1.15rem 1.2rem;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+}
+
+.cp-widget-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.9rem;
+}
+
+.cp-widget-head h3 {
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: #0f172a;
+  margin: 0;
+}
+
+.cp-widget-title-row {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.cp-widget-title-row svg {
+  width: 17px;
+  height: 17px;
+  color: #164675;
+}
+
+.cp-widget-link {
+  border: none;
+  background: transparent;
+  color: #0876d1;
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0;
+}
+
+.cp-widget-empty {
+  font-size: 0.86rem;
+  color: #64748b;
+  margin: 0;
+}
+
+.cp-upcoming-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.cp-upcoming-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.cp-date-badge {
+  width: 44px;
+  height: 46px;
+  border-radius: 10px;
+  background-color: #eef4ff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.cp-date-month {
+  font-size: 0.66rem;
+  font-weight: 700;
+  color: #164675;
+  line-height: 1;
+}
+
+.cp-date-day {
+  font-size: 1rem;
+  font-weight: 800;
+  color: #0f172a;
+  line-height: 1.15;
+}
+
+.cp-upcoming-info h4 {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #0f172a;
+  margin: 0 0 0.15rem;
+}
+
+.cp-upcoming-info p {
+  font-size: 0.77rem;
+  color: #64748b;
+  margin: 0;
+}
+
+.cp-clubs-mini-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.cp-club-mini-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  padding: 0.25rem 0;
+  font-family: inherit;
+}
+
+.cp-club-mini-circle {
+  width: 46px;
+  height: 46px;
+  border-radius: 9999px;
+  background-color: #eef4ff;
+  color: #164675;
+  font-weight: 800;
+  font-size: 1rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: 1px solid #dbe7fa;
+}
+
+.cp-club-mini-circle img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cp-club-mini-name {
+  font-size: 0.73rem;
+  font-weight: 600;
+  color: #334e68;
+  text-align: center;
+  line-height: 1.2;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.cp-engage-card {
+  background-image: linear-gradient(90deg, rgba(240, 245, 255, 0.62) 0%, rgba(235, 243, 255, 0.94) 55%), url("/JK-Lakshmipat-University-Jaipur-1024x318.webp");
+  background-size: cover;
+  background-position: left center;
+  text-align: center;
+  padding: 1.5rem 1rem;
+}
+
+.cp-engage-text {
+  font-size: 1.04rem;
+  font-weight: 700;
+  font-style: italic;
+  color: #123b65;
+  margin: 0;
+}
+
+/* Profile & Clubs Directory */
+.cp-profile-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.cp-section-heading {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #0f172a;
+  margin: 0;
+}
+
+.cp-profile-details {
+  background-color: #f8fafc;
+  border-radius: 12px;
+  padding: 1rem 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  font-size: 0.92rem;
+  color: #334e68;
+}
+
+.cp-profile-details p {
+  margin: 0;
+}
+
+.cp-clubs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 1rem;
+}
+
+.cp-club-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.cp-club-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.6rem;
+}
+
+.cp-club-card-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #0f172a;
+  margin: 0 0 0.35rem;
+}
+
+.cp-club-card-desc {
+  font-size: 0.86rem;
+  color: #64748b;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.cp-empty-state {
+  text-align: center;
+  padding: 2.5rem 1.5rem;
+}
+
+.cp-empty-state h4 {
+  margin: 0 0 0.4rem;
+  color: #0f172a;
+}
+
+.cp-empty-state p {
+  margin: 0;
+  color: #64748b;
+  font-size: 0.9rem;
+}
+
+@media (max-width: 1024px) {
+  .cp-content-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 820px) {
+  .cp-dashboard-shell {
+    flex-direction: column;
+  }
+
+  .cp-sidebar {
+    width: 100%;
+    height: auto;
+    position: static;
+    border-right: none;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 0.9rem 1rem;
+  }
+
+  .cp-sidebar-brand {
+    flex-direction: row;
+    text-align: left;
+    gap: 0.75rem;
+    padding-bottom: 0.75rem;
+    margin-bottom: 0.6rem;
+  }
+
+  .cp-sidebar-logo-link {
+    padding: 0.25rem 0.5rem;
+    margin-bottom: 0;
+  }
+
+  .cp-sidebar-logo {
+    height: 36px;
+  }
+
+  .cp-sidebar-tagline,
+  .cp-sidebar-footer {
+    display: none;
+  }
+
+  .cp-sidebar-nav {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .cp-nav-item {
+    width: auto;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.84rem;
+  }
+
+  .cp-workspace {
+    padding: 1rem;
+  }
+
+  .cp-event-banner {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .cp-event-banner-divider {
+    width: 100%;
+    height: 1px;
+  }
+}

@@ -61,7 +61,7 @@ function RoleIcon({ roleKey }) {
   );
 }
 
-function LoginButtonIcon() {
+export function LoginButtonIcon() {
   return (
     <svg className="landing-login-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
@@ -108,9 +108,9 @@ function EyeToggleIcon({ visible }) {
   );
 }
 
-function AuthBrandHeader({ rightContent }) {
+export function AuthBrandHeader({ rightContent, className = "auth-header" }) {
   return (
-    <header className="auth-header">
+    <header className={className}>
       <Link to="/" className="landing-logo-link" aria-label="JKLU Campus Pulse Home">
         <img
           src="/JKLU_Logo.png"
@@ -159,24 +159,24 @@ function loadRememberedLogin() {
 // Unified Glassmorphism Login Page (Student / Organisation / Admin)
 // ------------------------------------------------------------------------------
 export function LoginPage({ initialRole = "student" }) {
-  const remembered = loadRememberedLogin();
   const [selectedRole, setSelectedRole] = useState(initialRole);
-  const [identifier, setIdentifier] = useState(() =>
-    remembered && remembered.role === initialRole ? remembered.identifier : ""
-  );
+  const [identifier, setIdentifier] = useState(() => {
+    const remembered = loadRememberedLogin();
+    return remembered && remembered.role === initialRole ? remembered.identifier : "";
+  });
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [rememberMe, setRememberMe] = useState(() =>
-    Boolean(remembered && remembered.role === initialRole)
-  );
+  const [rememberMe, setRememberMe] = useState(() => {
+    const remembered = loadRememberedLogin();
+    return Boolean(remembered && remembered.role === initialRole);
+  });
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
   const { login } = useAuth();
   const navigate = useNavigate();
 
-  // Sync selected role when navigating directly between /student/login,
-  // /organisation/login, and /admin/login
+  // Sync selected role and remembered identifier when the route changes
   useEffect(() => {
     setSelectedRole(initialRole);
     setError("");
@@ -193,16 +193,7 @@ export function LoginPage({ initialRole = "student" }) {
   const activeConfig = ROLE_CONFIG[selectedRole] || ROLE_CONFIG.student;
 
   const handleRoleSwitch = (roleKey) => {
-    setSelectedRole(roleKey);
-    setError("");
-    const saved = loadRememberedLogin();
-    if (saved && saved.role === roleKey) {
-      setIdentifier(saved.identifier);
-      setRememberMe(true);
-    } else {
-      setIdentifier("");
-      setRememberMe(false);
-    }
+    if (roleKey === selectedRole) return;
     navigate(ROLE_CONFIG[roleKey].route, { replace: true });
   };
 
