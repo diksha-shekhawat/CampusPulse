@@ -105,8 +105,13 @@ const postSchema = new mongoose.Schema(
       trim: true,
       default: ""
     },
-    // Image URL for normal post picture or event banner
+    // Image URL for normal post picture, poll visual, or event poster
     imageUrl: {
+      type: String,
+      default: ""
+    },
+    // Cloudinary public ID for cloud asset management/deletion
+    imagePublicId: {
       type: String,
       default: ""
     },

@@ -22,6 +22,7 @@ const {
 } = require("../controllers/postController");
 
 const { protect, authorize } = require("../middleware/auth");
+const { uploadPostImage } = require("../middleware/upload");
 
 // Helper for public/optional auth (so logged-in students get personalized vote/RSVP status)
 const optionalAuth = async (req, res, next) => {
@@ -66,8 +67,8 @@ router.delete("/:id/save", protect, authorize("student"), removeSavePost);
 // Organisation Content Management Routes
 // ------------------------------------------------------------------------------
 
-// Create a new post (Organisation only)
-router.post("/", protect, authorize("organisation"), createPost);
+// Create a new post (Organisation only, optional image upload via Multer -> Cloudinary)
+router.post("/", protect, authorize("organisation"), uploadPostImage, createPost);
 
 // Get all posts published by the logged-in organisation
 router.get("/my-posts", protect, authorize("organisation"), getMyPosts);

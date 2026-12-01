@@ -11,15 +11,40 @@
 // - Upcoming Events: Spotlight section for events starting Today or Tomorrow (Asia/Kolkata).
 
 const { Post, PollVote, EventRegistration, Follow, PostInteraction } = require("../models");
+const {
+  isCloudinaryConfigured,
+  uploadImageBuffer,
+  deleteImageByPublicId
+} = require("../config/cloudinary");
 
 /**
- * Create a new Post (Normal, Poll, or Event).
+ * Helper to parse JSON-encoded fields when sent via multipart/form-data.
+ */
+function parseStructuredField(value, fieldName) {
+  if (typeof value !== "string") {
+    return value;
+  }
+  try {
+    return JSON.parse(value);
+  } catch {
+    const err = new Error(`Invalid format for ${fieldName}.`);
+    err.statusCode = 400;
+    throw err;
+  }
+}
+
+/**
+ * Create a new Post (Normal, Poll, or Event) with optional Cloudinary image upload.
  * @route POST /api/posts
  * @access Private (Organisation only)
  */
 const createPost = async (req, res, next) => {
+  let uploadedImagePublicId = "";
+
   try {
-    const { type, caption, imageUrl, poll, event } = req.body;
+    const { type, caption, imageUrl } = req.body;
+    const poll = parseStructuredField(req.body.poll, "poll");
+    const event = parseStructuredField(req.body.event, "event");
 
     // 1. Validate post type
     if (!type || !["normal", "poll", "event"].includes(type)) {
@@ -33,12 +58,13 @@ const createPost = async (req, res, next) => {
       organisationId: req.user._id,
       type,
       caption: caption ? caption.trim() : "",
-      imageUrl: imageUrl ? imageUrl.trim() : ""
+      imageUrl: imageUrl ? imageUrl.trim() : "",
+      imagePublicId: ""
     };
 
-    // 2. Type-specific validations
+    // 2. Type-specific validations (run before uploading to Cloudinary)
     if (type === "normal") {
-      if (!postData.caption && !postData.imageUrl) {
+      if (!postData.caption && !postData.imageUrl && !req.file) {
         return res.status(400).json({
           success: false,
           message: "A normal announcement must have at least a caption or an image."
@@ -111,6 +137,24 @@ const createPost = async (req, res, next) => {
       };
     }
 
+    // 3. Upload in-memory image buffer to Cloudinary if a file was attached
+    if (req.file) {
+      if (!isCloudinaryConfigured()) {
+        return res.status(503).json({
+          success: false,
+          message:
+            "Image upload service (Cloudinary) is not configured yet. Please add CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, and CLOUDINARY_API_SECRET to server/.env."
+        });
+      }
+
+      const uploaded = await uploadImageBuffer(req.file.buffer, {
+        folder: "campuspulse/posts"
+      });
+      postData.imageUrl = uploaded.secureUrl;
+      postData.imagePublicId = uploaded.publicId;
+      uploadedImagePublicId = uploaded.publicId;
+    }
+
     const newPost = await Post.create(postData);
     await newPost.populate("organisationId", "name organisationId imageUrl category");
 
@@ -120,6 +164,11 @@ const createPost = async (req, res, next) => {
       data: newPost
     });
   } catch (error) {
+    if (uploadedImagePublicId) {
+      deleteImageByPublicId(uploadedImagePublicId).catch((cleanupErr) => {
+        console.warn("Failed to clean up uploaded Cloudinary image:", cleanupErr.message);
+      });
+    }
     next(error);
   }
 };
@@ -496,6 +545,12 @@ const deletePost = async (req, res, next) => {
       return res.status(403).json({
         success: false,
         message: "Forbidden: You are not authorized to delete another organisation's post."
+      });
+    }
+
+    if (post.imagePublicId) {
+      deleteImageByPublicId(post.imagePublicId).catch((cleanupErr) => {
+        console.warn("Failed to delete post image from Cloudinary:", cleanupErr.message);
       });
     }
 

@@ -7,7 +7,7 @@
 // - Admin Login
 // - Authenticated User Dashboard & Logout
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { BrowserRouter, Routes, Route, Link, NavLink, useNavigate, useLocation } from "react-router-dom";
 import { AuthProvider, useAuth } from "./context/AuthContext";
 import { API_BASE_URL } from "./config/api";
@@ -116,6 +116,21 @@ function HomePage() {
 // ------------------------------------------------------------------------------
 // Organisation Publishing & Post Management Component
 // ------------------------------------------------------------------------------
+const ALLOWED_IMAGE_TYPES = new Set([
+  "image/jpeg",
+  "image/jpg",
+  "image/png",
+  "image/webp",
+  "image/gif"
+]);
+const MAX_IMAGE_SIZE_BYTES = 5 * 1024 * 1024; // 5 MB
+
+function formatFileSize(bytes) {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+}
+
 function OrganisationPublishingSection() {
   const [activeTab, setActiveTab] = useState("normal"); // 'normal' | 'poll' | 'event'
   const [posts, setPosts] = useState([]);
@@ -125,7 +140,9 @@ function OrganisationPublishingSection() {
 
   // Form states
   const [caption, setCaption] = useState("");
-  const [imageUrl, setImageUrl] = useState("");
+  const [imageFile, setImageFile] = useState(null);
+  const [imagePreviewUrl, setImagePreviewUrl] = useState("");
+  const fileInputRef = useRef(null);
   const [pollQuestion, setPollQuestion] = useState("");
   const [pollOptions, setPollOptions] = useState(["", ""]);
   const [eventData, setEventData] = useState({
@@ -134,6 +151,55 @@ function OrganisationPublishingSection() {
     startAt: "",
     endAt: ""
   });
+
+  useEffect(() => {
+    return () => {
+      if (imagePreviewUrl) {
+        URL.revokeObjectURL(imagePreviewUrl);
+      }
+    };
+  }, [imagePreviewUrl]);
+
+  const handleImageChange = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (!ALLOWED_IMAGE_TYPES.has(file.type)) {
+      setAlert({
+        type: "error",
+        message: "Unsupported file type. Please upload a JPEG, PNG, WEBP, or GIF image."
+      });
+      e.target.value = "";
+      return;
+    }
+
+    if (file.size > MAX_IMAGE_SIZE_BYTES) {
+      setAlert({
+        type: "error",
+        message: "Image is too large. Maximum allowed size is 5 MB."
+      });
+      e.target.value = "";
+      return;
+    }
+
+    setAlert(null);
+    if (imagePreviewUrl) {
+      URL.revokeObjectURL(imagePreviewUrl);
+    }
+    setImageFile(file);
+    setImagePreviewUrl(URL.createObjectURL(file));
+  };
+
+  const handleClearImage = () => {
+    if (imagePreviewUrl) {
+      URL.revokeObjectURL(imagePreviewUrl);
+    }
+    setImageFile(null);
+    setImagePreviewUrl("");
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
+  };
 
   const fetchMyPosts = async () => {
     try {
@@ -178,33 +244,53 @@ function OrganisationPublishingSection() {
   const handlePublish = async (e) => {
     e.preventDefault();
     setAlert(null);
+
+    if (activeTab === "normal" && !caption.trim() && !imageFile) {
+      setAlert({
+        type: "error",
+        message: "Please add a caption or upload an image for your announcement."
+      });
+      return;
+    }
+
     setSubmitting(true);
 
-    let payload = { type: activeTab };
+    const formData = new FormData();
+    formData.append("type", activeTab);
 
-    if (activeTab === "normal") {
-      payload.caption = caption;
-      payload.imageUrl = imageUrl;
-    } else if (activeTab === "poll") {
-      payload.poll = {
-        question: pollQuestion,
-        options: pollOptions.filter((opt) => opt.trim().length > 0)
-      };
+    if (caption.trim()) {
+      formData.append("caption", caption.trim());
+    }
+
+    if (imageFile) {
+      formData.append("image", imageFile);
+    }
+
+    if (activeTab === "poll") {
+      formData.append(
+        "poll",
+        JSON.stringify({
+          question: pollQuestion,
+          options: pollOptions.filter((opt) => opt.trim().length > 0)
+        })
+      );
     } else if (activeTab === "event") {
-      payload.event = {
-        title: eventData.title,
-        venue: eventData.venue,
-        startAt: eventData.startAt,
-        endAt: eventData.endAt
-      };
+      formData.append(
+        "event",
+        JSON.stringify({
+          title: eventData.title,
+          venue: eventData.venue,
+          startAt: eventData.startAt,
+          endAt: eventData.endAt
+        })
+      );
     }
 
     try {
       const res = await fetch(`${API_BASE_URL}/api/posts`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
         credentials: "include",
-        body: JSON.stringify(payload)
+        body: formData
       });
 
       const data = await res.json();
@@ -217,7 +303,7 @@ function OrganisationPublishingSection() {
 
       // Reset form fields
       setCaption("");
-      setImageUrl("");
+      handleClearImage();
       setPollQuestion("");
       setPollOptions(["", ""]);
       setEventData({ title: "", venue: "", startAt: "", endAt: "" });
@@ -298,30 +384,16 @@ function OrganisationPublishingSection() {
         <form onSubmit={handlePublish}>
           {/* TAB 1: Normal Announcement */}
           {activeTab === "normal" && (
-            <>
-              <div className="form-group">
-                <label>Caption / Description</label>
-                <textarea
-                  className="form-control"
-                  rows="3"
-                  placeholder="What would you like to announce to students?"
-                  value={caption}
-                  onChange={(e) => setCaption(e.target.value)}
-                  required
-                />
-              </div>
-
-              <div className="form-group">
-                <label>Image URL (Optional)</label>
-                <input
-                  type="url"
-                  className="form-control"
-                  placeholder="https://example.com/poster.jpg"
-                  value={imageUrl}
-                  onChange={(e) => setImageUrl(e.target.value)}
-                />
-              </div>
-            </>
+            <div className="form-group">
+              <label>Caption / Description</label>
+              <textarea
+                className="form-control"
+                rows="3"
+                placeholder="What would you like to announce to students?"
+                value={caption}
+                onChange={(e) => setCaption(e.target.value)}
+              />
+            </div>
           )}
 
           {/* TAB 2: Campus Poll */}
@@ -431,13 +503,57 @@ function OrganisationPublishingSection() {
             </>
           )}
 
+          {/* Image / Poster Upload (Available for Announcements, Polls, and Events) */}
+          <div className="form-group">
+            <label htmlFor="cp-post-image-input">
+              {activeTab === "event"
+                ? "Event Poster / Banner (Optional)"
+                : "Upload Image / Poster (Optional)"}
+            </label>
+
+            {!imagePreviewUrl ? (
+              <label htmlFor="cp-post-image-input" className="cp-upload-dropzone">
+                <input
+                  id="cp-post-image-input"
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp,image/gif"
+                  onChange={handleImageChange}
+                  className="cp-upload-input"
+                />
+                <span className="cp-upload-title">Click to choose an image or poster</span>
+                <span className="cp-upload-hint">JPEG, PNG, WEBP, or GIF • Max 5 MB</span>
+              </label>
+            ) : (
+              <div className="cp-upload-preview-card">
+                <img
+                  src={imagePreviewUrl}
+                  alt="Selected upload preview"
+                  className="cp-upload-preview-img"
+                />
+                <div className="cp-upload-preview-bar">
+                  <span className="cp-upload-file-meta">
+                    {imageFile?.name} ({formatFileSize(imageFile?.size || 0)})
+                  </span>
+                  <button
+                    type="button"
+                    onClick={handleClearImage}
+                    className="btn btn-outline cp-upload-remove-btn"
+                  >
+                    Remove Image
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+
           <button
             type="submit"
             className="btn btn-primary"
             style={{ width: "100%", marginTop: "0.75rem" }}
             disabled={submitting}
           >
-            {submitting ? "Publishing to Campus..." : "🚀 Publish Post"}
+            {submitting ? "Uploading & Publishing..." : "🚀 Publish Post"}
           </button>
         </form>
       </div>
@@ -517,6 +633,19 @@ function OrganisationPublishingSection() {
                 {post.type === "poll" && (
                   <div>
                     <h4 style={{ marginBottom: "0.75rem" }}>{post.poll?.question}</h4>
+                    {post.imageUrl && (
+                      <img
+                        src={post.imageUrl}
+                        alt="Poll attachment"
+                        style={{
+                          width: "100%",
+                          maxHeight: "320px",
+                          objectFit: "cover",
+                          borderRadius: "var(--radius)",
+                          marginBottom: "0.75rem"
+                        }}
+                      />
+                    )}
                     <ul style={{ listStyle: "none", padding: 0 }}>
                       {post.poll?.options?.map((opt) => (
                         <li
@@ -558,6 +687,19 @@ function OrganisationPublishingSection() {
                         timeStyle: "short"
                       })}
                     </p>
+                    {post.imageUrl && (
+                      <img
+                        src={post.imageUrl}
+                        alt={post.event?.title || "Event poster"}
+                        style={{
+                          width: "100%",
+                          maxHeight: "320px",
+                          objectFit: "cover",
+                          borderRadius: "var(--radius)",
+                          marginTop: "0.75rem"
+                        }}
+                      />
+                    )}
                     <p style={{ fontSize: "0.8rem", color: "var(--text-muted)", marginTop: "0.5rem" }}>
                       Registered Students: {post.totalRegistrations || 0}
                     </p>

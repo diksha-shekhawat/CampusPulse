@@ -86,6 +86,9 @@ export default function PostCard({
         <div className="cp-post-body">
           <h4 className="cp-poll-question">{post.poll?.question}</h4>
           {post.caption && <p className="cp-post-caption">{post.caption}</p>}
+          {post.imageUrl && (
+            <img src={post.imageUrl} alt="Poll attachment" className="cp-post-media" />
+          )}
 
           {post.userVotedOptionId || readOnlyInteractions ? (
             <div className="cp-poll-results">
@@ -172,6 +175,14 @@ export default function PostCard({
               </div>
             </div>
           </div>
+
+          {post.imageUrl && (
+            <img
+              src={post.imageUrl}
+              alt={post.event?.title ? `${post.event.title} poster` : "Event poster"}
+              className="cp-post-media"
+            />
+          )}
 
           <div className="cp-event-rsvp-row">
             <span className="cp-event-rsvp-count">
