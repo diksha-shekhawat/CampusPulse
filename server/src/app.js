@@ -15,8 +15,12 @@ const mongoose = require("mongoose");
 const authRoutes = require("./routes/authRoutes");
 const postRoutes = require("./routes/postRoutes");
 const organisationRoutes = require("./routes/organisationRoutes");
+const { publicApiRateLimiter } = require("./middleware/rateLimiter");
 
 const app = express();
+
+// Trust first reverse proxy (Render/Vercel/Nginx) so req.ip reflects real client IP
+app.set("trust proxy", 1);
 
 // ------------------------------------------------------------------------------
 // Global Middlewares
@@ -67,7 +71,7 @@ app.use("/api/organisations", organisationRoutes);
 // ------------------------------------------------------------------------------
 // Health Check Route (Used to verify backend and database connection)
 // ------------------------------------------------------------------------------
-app.get("/api/health", (req, res) => {
+app.get("/api/health", publicApiRateLimiter, (req, res) => {
   const isDbConnected = mongoose.connection.readyState === 1;
 
   res.status(200).json({

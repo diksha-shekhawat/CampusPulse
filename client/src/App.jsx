@@ -81,6 +81,9 @@ function Navigation() {
 // ------------------------------------------------------------------------------
 // Home Page (Full-Screen Landing Page)
 // ------------------------------------------------------------------------------
+/**
+ * Full-screen landing hero page linking directly to role login or dashboard.
+ */
 function HomePage() {
   const { isAuthenticated } = useAuth();
   const loginTarget = isAuthenticated ? "/dashboard" : "/student/login";
@@ -116,6 +119,7 @@ function HomePage() {
 // ------------------------------------------------------------------------------
 // Organisation Publishing & Post Management Component
 // ------------------------------------------------------------------------------
+// Client-side upload guard matching server Multer constraints (JPEG/PNG/WEBP/GIF, 5 MB)
 const ALLOWED_IMAGE_TYPES = new Set([
   "image/jpeg",
   "image/jpg",
@@ -125,12 +129,20 @@ const ALLOWED_IMAGE_TYPES = new Set([
 ]);
 const MAX_IMAGE_SIZE_BYTES = 5 * 1024 * 1024; // 5 MB
 
+/**
+ * Format a byte count into a human-readable file size label (B, KB, or MB).
+ */
 function formatFileSize(bytes) {
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
   return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
 }
 
+/**
+ * Organisation Publishing Studio: allows organisations to create Normal, Poll,
+ * and Event posts with optional Cloudinary image/poster uploads and manage
+ * their existing posts.
+ */
 function OrganisationPublishingSection() {
   const [activeTab, setActiveTab] = useState("normal"); // 'normal' | 'poll' | 'event'
   const [posts, setPosts] = useState([]);
@@ -152,6 +164,7 @@ function OrganisationPublishingSection() {
     endAt: ""
   });
 
+  // Revoke previous object URL on preview change or unmount to avoid memory leaks
   useEffect(() => {
     return () => {
       if (imagePreviewUrl) {
@@ -160,6 +173,7 @@ function OrganisationPublishingSection() {
     };
   }, [imagePreviewUrl]);
 
+  // Validate selected image type/size client-side and generate an instant preview URL
   const handleImageChange = (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -190,6 +204,7 @@ function OrganisationPublishingSection() {
     setImagePreviewUrl(URL.createObjectURL(file));
   };
 
+  // Clear the selected image file, preview object URL, and native file input
   const handleClearImage = () => {
     if (imagePreviewUrl) {
       URL.revokeObjectURL(imagePreviewUrl);
@@ -201,6 +216,7 @@ function OrganisationPublishingSection() {
     }
   };
 
+  // Fetch all posts created by the logged-in organisation for the management list
   const fetchMyPosts = async () => {
     try {
       setLoadingPosts(true);
@@ -241,6 +257,7 @@ function OrganisationPublishingSection() {
     }
   };
 
+  // Package post fields and optional image file into FormData and publish to /api/posts
   const handlePublish = async (e) => {
     e.preventDefault();
     setAlert(null);
@@ -717,6 +734,7 @@ function OrganisationPublishingSection() {
 // ------------------------------------------------------------------------------
 // App Root Component
 // ------------------------------------------------------------------------------
+  // Routes that render full-bleed layouts without the legacy top navbar
 const FULL_BLEED_PATHS = new Set([
   "/",
   "/login",
@@ -727,6 +745,9 @@ const FULL_BLEED_PATHS = new Set([
   "/forgot-password"
 ]);
 
+/**
+ * Router shell controlling navbar visibility and route-to-page mapping.
+ */
 function AppShell() {
   const { pathname } = useLocation();
   const { isAuthenticated } = useAuth();

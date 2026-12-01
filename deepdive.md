@@ -57,7 +57,11 @@ CampusPulse/
 │
 ├── client/                        ← FRONTEND (React)
 │   ├── src/
-│   │   ├── App.jsx                ← 1771 lines — ALL UI pages in one file
+│   │   ├── App.jsx                ← Routing + Organisation Publishing Studio
+│   │   ├── components/
+│   │   │   ├── AuthPages.jsx      ← Login, Registration & Forgot Password pages
+│   │   │   ├── Dashboard.jsx      ← 3-column role-aware dashboard shell
+│   │   │   └── PostCard.jsx       ← Post rendering (Normal, Poll, Event + media)
 │   │   ├── config/
 │   │   │   └── api.js             ← Backend URL config
 │   │   └── context/
@@ -71,6 +75,8 @@ CampusPulse/
     │   ├── app.js                 ← Plugs in all middleware and routes
     │   ├── config/
     │   │   ├── db.js              ← Connects to MongoDB Atlas
+    │   │   ├── cloudinary.js      ← Streams image buffers to/from Cloudinary
+    │   │   ├── redis.js           ← Optional Redis client + rate-limit-redis store
     │   │   └── seed.js            ← Creates demo accounts
     │   ├── models/                ← Database "blueprints" (7 models)
     │   │   ├── User.js
@@ -89,10 +95,12 @@ CampusPulse/
     │   │   ├── postRoutes.js
     │   │   └── organisationRoutes.js
     │   ├── middleware/
-    │   │   └── auth.js            ← "Is this person logged in? What's their role?"
+    │   │   ├── auth.js            ← "Is this person logged in? What's their role?"
+    │   │   ├── upload.js          ← Multer memoryStorage + image type/size validation
+    │   │   └── rateLimiter.js     ← Per-IP & per-user HTTP 429 rate limiters
     │   └── utils/
     │       └── token.js           ← JWT token creation helper
-    └── .env                       ← Secrets (MONGO_URI, JWT_SECRET)
+    └── .env                       ← Secrets (MONGO_URI, JWT_SECRET, Cloudinary, REDIS_URL)
 ```
 
 ---
@@ -150,7 +158,8 @@ MongoDB stores data in **collections** (like tables in Excel). Each row is calle
   "organisationId": "507f...022",    ← which club posted it
   "type": "normal",
   "caption": "Welcome to our annual fest!",
-  "imageUrl": "https://...",
+  "imageUrl": "https://res.cloudinary.com/.../image/upload/.../poster.jpg",
+  "imagePublicId": "campuspulse/posts/abc123",
   "status": "published",
   "createdAt": "..."
 }
@@ -613,14 +622,58 @@ Frontend:
 
 | Layer | What it does | Where |
 |-------|-------------|-------|
-| **Helmet** | Sets 15 security HTTP headers (prevents XSS, clickjacking, MIME sniffing) | `app.js` line 27 |
+| **Helmet** | Sets 15 security HTTP headers (prevents XSS, clickjacking, MIME sniffing) | `app.js` |
+| **Rate Limiting** | Caps per-IP / per-user request rates on auth, password/OTP, action & public routes (returns HTTP `429`) | `middleware/rateLimiter.js`, `config/redis.js` |
 | **bcrypt** | Hashes passwords so even if DB is stolen, passwords are safe | `authController.js` |
 | **httpOnly cookie** | Frontend JS cannot steal the token (XSS-proof) | `authController.js` cookie config |
 | **JWT verification** | Every protected request is verified with the secret key | `middleware/auth.js` |
 | **Role check** | Even authenticated users can't do things outside their role | `authorize()` middleware |
-| **CORS allowlist** | Only your frontend's URL can make requests to the backend | `app.js` lines 31-48 |
+| **Upload validation** | Restricts post uploads to JPEG/PNG/WEBP/GIF ≤ 5 MB in memory before streaming to Cloudinary | `middleware/upload.js`, `config/cloudinary.js` |
+| **CORS allowlist** | Only your frontend's URL can make requests to the backend | `app.js` |
 | **Unique indexes** | Database rejects duplicates (double-vote, double-like) | Each model file |
 | **toJSON()** | passwordHash is stripped before any user object is sent over the network | `User.js`, `Organisation.js` |
+
+---
+
+## 🚦 HOW RATE LIMITING WORKS (`express-rate-limit` + `rate-limit-redis`)
+
+Without rate limiting, an attacker could spam `/api/auth/student/login` with thousands of password guesses per second or flood public feeds.
+
+```
+Incoming Request
+   ↓
+app.set("trust proxy", 1)          ← reads real client IP behind Render/Nginx proxies
+   ↓
+Rate Limiter Middleware (middleware/rateLimiter.js)
+   ├─ Keyed by:
+   │    • Client IP (ipOnlyKey) on login/register
+   │    • "user:<id>" when logged in, else IP (ipOrUserKey) on OTP/actions/public APIs
+   ├─ Store:
+   │    • RedisStore (rate-limit-redis) if REDIS_URL is set
+   │    • Built-in MemoryStore if REDIS_URL is omitted (local dev)
+   ↓
+Limit exceeded?
+   ├─ No  → attaches RateLimit headers & calls next()
+   └─ Yes → returns HTTP 429 Too Many Requests:
+            { "success": false, "message": "...", "retryAfterSeconds": ... }
+```
+
+**Configured Tiers:**
+- **`authRateLimiter`** (`10` req / `15 min` per IP): `/api/auth/student/register`, `/api/auth/student/login`, `/api/auth/organisation/login`, `/api/auth/admin/login`
+- **`otpRateLimiter`** (`5` req / `15 min` per user/IP): `/api/auth/organisation/change-password` (and OTP/password-recovery routes)
+- **`sensitiveActionRateLimiter`** (`30` req / `1 min` per user/IP): post create/delete, poll vote, event RSVP, like, save, follow/unfollow
+- **`publicApiRateLimiter`** (`100` req / `15 min` per user/IP): `/api/posts/feed`, `/api/posts/upcoming-events`, `/api/posts/saved`, `/api/posts/my-posts`, `/api/organisations`, `/api/health`
+
+---
+
+## 🖼️ HOW IMAGE UPLOADS WORK (`Multer` + `Cloudinary`)
+
+Organisations can attach images/posters to **Announcement**, **Poll**, and **Event** posts without storing files on the backend server's disk:
+
+1. **Frontend (`App.jsx`):** Validates file type (`JPEG`, `PNG`, `WEBP`, `GIF`) and size (`≤ 5 MB`), shows a live preview, and submits `multipart/form-data`.
+2. **Multer (`middleware/upload.js`):** Uses `multer.memoryStorage()` to hold the file in RAM (`req.file.buffer`) and rejects invalid MIME types or files `> 5 MB` with HTTP `400`.
+3. **Cloudinary (`config/cloudinary.js`):** After post validation passes, streams the buffer directly to Cloudinary (`campuspulse/posts`) and saves `imageUrl` + `imagePublicId` on the `Post` document.
+4. **Cleanup:** Deleting a post also removes the image from Cloudinary using `imagePublicId`.
 
 ---
 
@@ -631,11 +684,12 @@ Frontend:
 ```
 node server/src/server.js
    ↓
-1. Load .env (PORT, MONGO_URI, JWT_SECRET)
+1. Load .env (PORT, MONGO_URI, JWT_SECRET, CLOUDINARY_*, optional REDIS_URL)
 2. connectDB() → mongoose.connect(MONGO_URI)
    → "MongoDB Connected: ac-nv0lqmz..."
-3. Import app.js (all middleware + routes registered)
-4. app.listen(5050)
+3. connectRedis() → connects to Redis if REDIS_URL is set (otherwise in-memory store)
+4. Import app.js (Helmet, CORS, trust proxy, routes + rate limiters registered)
+5. app.listen(5050)
    → "Campus Pulse Server running on: http://localhost:5050"
 ```
 
@@ -707,3 +761,5 @@ The key insight: **you don't manually send the token every time**. The browser d
 | 6 | Like, Save, Poll vote, Event RSVP | ✅ Done |
 | 7 | Upcoming events spotlight | ✅ Done |
 | 8 | Helmet security, centralised API config, deployment prep | ✅ Done |
+| 9 | Cloud image/poster uploads (`Multer` + `Cloudinary`) | ✅ Done |
+| 10 | Rate limiting (`express-rate-limit` + `rate-limit-redis`, HTTP 429) | ✅ Done |

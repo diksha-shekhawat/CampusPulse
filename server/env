@@ -1,0 +1,22 @@
+# Server Port
+PORT=5050
+
+# Node Environment ('development' or 'production')
+NODE_ENV=development
+
+# MongoDB Atlas Connection URI
+MONGO_URI=mongodb+srv://campuspulse:campuspulse123@cluster0.ztig23o.mongodb.net/
+
+# JWT Signing Secret (Generate a strong 64-char random string)
+JWT_SECRET=your_super_secret_jwt_key_campuspulse_2026
+
+# Deployed Frontend Client URL (Used for production CORS)
+CLIENT_URL=http://localhost:5173
+
+# Cloudinary Credentials (Required for post image uploads)
+CLOUDINARY_CLOUD_NAME=uxemvlzw
+CLOUDINARY_API_KEY=792799388179693
+CLOUDINARY_API_SECRET=h-i9QBFAfsJkuhJvRdn81hNVYpE
+
+# Optional Redis URL for distributed rate limiting (falls back to in-memory store if omitted)
+REDIS_URL=

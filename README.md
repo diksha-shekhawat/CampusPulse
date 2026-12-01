@@ -8,14 +8,15 @@ Students follow clubs, vote on polls, RSVP to events, like and bookmark posts, a
 
 ## 🧱 Tech Stack
 
-| Layer      | Technology                                        |
-|------------|---------------------------------------------------|
-| Frontend   | React 19, Vite 8, React Router 7                  |
-| Backend    | Node.js v24, Express 5                            |
-| Database   | MongoDB Atlas, Mongoose 9                         |
-| Auth       | JWT httpOnly cookies, bcryptjs                    |
-| Security   | Helmet, CORS (allowlist), env-based secrets       |
-| Deployment | Vercel (frontend) + Render (backend)              |
+| Layer      | Technology                                                          |
+|------------|---------------------------------------------------------------------|
+| Frontend   | React 19, Vite 8, React Router 7                                    |
+| Backend    | Node.js, Express 5                                                  |
+| Database   | MongoDB Atlas, Mongoose 9                                           |
+| Storage    | Cloudinary + Multer (in-memory streaming, no disk writes)           |
+| Auth       | JWT httpOnly cookies, bcryptjs                                      |
+| Security   | Helmet, CORS (allowlist), Rate Limiting (`express-rate-limit` + `rate-limit-redis`), env-based secrets |
+| Deployment | Vercel (frontend) + Render (backend)                                |
 
 ---
 
@@ -25,7 +26,8 @@ Students follow clubs, vote on polls, RSVP to events, like and bookmark posts, a
 CampusPulse/
 ├── client/               # React frontend (Vite)
 │   ├── src/
-│   │   ├── App.jsx           # All page components & routing
+│   │   ├── App.jsx           # Routing & Organisation Publishing Studio
+│   │   ├── components/       # AuthPages, Dashboard, PostCard
 │   │   ├── config/api.js     # Centralised API base URL
 │   │   └── context/AuthContext.jsx  # Global auth state
 │   ├── .env.example
@@ -35,12 +37,14 @@ CampusPulse/
     ├── src/
     │   ├── config/
     │   │   ├── db.js         # MongoDB Atlas connection
-    │   │   └── seed.js       # Admin + org seeder
+    │   │   ├── cloudinary.js # Cloudinary stream upload & delete helpers
+    │   │   ├── redis.js      # Optional Redis client & rate-limit-redis store
+    │   │   └── seed.js       # Admin, student & org seeder
     │   ├── controllers/      # Route logic
-    │   ├── middleware/        # protect, authorize (JWT)
+    │   ├── middleware/        # protect, authorize, uploadPostImage, rateLimiter
     │   ├── models/           # Mongoose schemas
     │   ├── routes/           # Express routers
-    │   └── app.js            # Express app setup (Helmet, CORS)
+    │   └── app.js            # Express app setup (Helmet, CORS, trust proxy)
     └── .env.example
 ```
 
@@ -76,6 +80,14 @@ NODE_ENV=development
 MONGO_URI=mongodb+srv://<user>:<pass>@<cluster>.mongodb.net/campuspulse?retryWrites=true&w=majority
 JWT_SECRET=your_super_secret_key
 CLIENT_URL=http://localhost:5173
+
+# Cloudinary (required for post image/poster uploads)
+CLOUDINARY_CLOUD_NAME=your_cloudinary_cloud_name
+CLOUDINARY_API_KEY=your_cloudinary_api_key
+CLOUDINARY_API_SECRET=your_cloudinary_api_secret
+
+# Optional Redis URL for distributed rate limiting (falls back to in-memory store if omitted)
+REDIS_URL=
 ```
 
 **Frontend** — copy `client/.env.example` (optional for local dev, defaults to `http://localhost:5050`):
@@ -160,11 +172,40 @@ Open **http://localhost:5173**
 
 ---
 
+## 🛡️ Security & Cloud Capabilities
+
+### Rate Limiting (`express-rate-limit` + `rate-limit-redis`)
+Sensitive endpoints are protected against brute-force attacks and API flooding. When a limit is exceeded, the server responds with **HTTP `429 Too Many Requests`** and a JSON payload:
+```json
+{
+  "success": false,
+  "message": "Too many authentication attempts from this IP. Please try again after 15 minutes.",
+  "retryAfterSeconds": 900
+}
+```
+
+| Limiter | Applied Routes | Key | Default Limit |
+|---------|----------------|-----|---------------|
+| `authRateLimiter` | `/api/auth/student/register`, `/api/auth/*/login` | Client IP | 10 req / 15 min |
+| `otpRateLimiter` | `/api/auth/organisation/change-password` (and OTP/recovery routes) | User ID or IP | 5 req / 15 min |
+| `sensitiveActionRateLimiter` | Post create/delete, vote, RSVP, like, save, follow/unfollow | User ID or IP | 30 req / 1 min |
+| `publicApiRateLimiter` | `/api/posts/feed`, `/api/posts/upcoming-events`, `/api/posts/saved`, `/api/posts/my-posts`, `/api/organisations`, `/api/health` | User ID or IP | 100 req / 15 min |
+
+- Set `REDIS_URL` in `server/.env` to store counters in Redis via `rate-limit-redis` across multiple backend instances. When `REDIS_URL` is omitted, `express-rate-limit` falls back automatically to its in-memory store.
+- Limits can be overridden via `RATE_LIMIT_AUTH_MAX`, `RATE_LIMIT_OTP_MAX`, `RATE_LIMIT_ACTION_MAX`, and `RATE_LIMIT_PUBLIC_MAX`.
+
+### Cloud Image Uploads (`Multer` + `Cloudinary`)
+- Organisations can attach images/posters to **Announcement**, **Poll**, and **Event** posts.
+- Uploaded files are kept in memory (`multer.memoryStorage()`), validated for type (`JPEG`, `PNG`, `WEBP`, `GIF`) and size (`max 5 MB`), and streamed directly to Cloudinary (`campuspulse/posts`) without touching server disk.
+- Deleting a post also removes its associated asset from Cloudinary via `imagePublicId`.
+
+---
+
 ## 🚀 Deployment
 
 ### Backend → Render
 1. Create a new **Web Service** pointing to the repo root, build command `npm install --prefix server`, start command `node server/src/server.js`
-2. Add environment variables: `MONGO_URI`, `JWT_SECRET`, `NODE_ENV=production`, `CLIENT_URL=<your-vercel-url>`
+2. Add environment variables: `MONGO_URI`, `JWT_SECRET`, `NODE_ENV=production`, `CLIENT_URL=<your-vercel-url>`, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, and optionally `REDIS_URL`
 
 ### Frontend → Vercel
 1. Set **Root Directory** to `client`
@@ -190,5 +231,7 @@ Open **http://localhost:5173**
 - [x] Upcoming events spotlight (Today / Tomorrow / Upcoming)
 - [x] Card-level inline alerts (no global banners)
 - [x] Helmet security headers
+- [x] Rate limiting (`express-rate-limit` + `rate-limit-redis` with HTTP 429 responses)
+- [x] Cloud image/poster uploads for all post types (`Multer` memory storage + `Cloudinary`)
 - [x] Centralised API config (env-driven base URL)
 - [x] Vercel SPA rewrite + `.env.example` files

@@ -15,6 +15,9 @@ import { useAuth } from "../context/AuthContext";
 import { API_BASE_URL } from "../config/api";
 import PostCard from "./PostCard";
 
+/**
+ * Renders the sidebar SVG icon matching a navigation item key.
+ */
 function SidebarIcon({ name }) {
   switch (name) {
     case "discover":
@@ -63,6 +66,9 @@ function SidebarIcon({ name }) {
   }
 }
 
+/**
+ * Left navigation rail displaying JKLU branding, role-aware tabs, and campus tagline.
+ */
 function DashboardSidebar({ navItems, activeTab, onSelectTab }) {
   return (
     <aside className="cp-sidebar" aria-label="Dashboard Navigation">
@@ -102,6 +108,10 @@ function DashboardSidebar({ navItems, activeTab, onSelectTab }) {
   );
 }
 
+/**
+ * Top utility bar with live search input, upcoming events notification popover,
+ * and authenticated user dropdown menu.
+ */
 function DashboardTopbar({
   searchQuery,
   onSearchChange,
@@ -233,6 +243,9 @@ function DashboardTopbar({
   );
 }
 
+/**
+ * Hero welcome banner rendered above the main 2-column workspace.
+ */
 function WelcomeBanner() {
   return (
     <section className="cp-welcome-banner" aria-label="Welcome to JKLU Campus Pulse">
@@ -249,7 +262,11 @@ function WelcomeBanner() {
   );
 }
 
+/**
+ * Right-hand highlight rail showing upcoming campus events and followed/top clubs.
+ */
 function RightSidebar({ upcomingEvents, loadingEvents, clubs, loadingClubs, onViewEvents, onViewClubs }) {
+  // Prefer followed clubs in the mini-grid; fall back to all clubs when none are followed
   const orderedClubs = useMemo(() => {
     const followed = clubs.filter((c) => c.isFollowing);
     return (followed.length > 0 ? followed : clubs).slice(0, 4);
@@ -355,6 +372,9 @@ function RightSidebar({ upcomingEvents, loadingEvents, clubs, loadingClubs, onVi
   );
 }
 
+/**
+ * Account overview tab tailored to the logged-in student, organisation, or admin.
+ */
 function ProfileView({ user, role, onLogout }) {
   return (
     <div className="cp-post-card">
@@ -405,6 +425,9 @@ function ProfileView({ user, role, onLogout }) {
   );
 }
 
+/**
+ * Directory of all active campus clubs and societies with follow/unfollow controls.
+ */
 function ClubsDirectoryView({ clubs, loadingClubs, cardAlerts, onToggleFollow, canFollow }) {
   return (
     <div className="cp-feed-stack">
@@ -462,6 +485,10 @@ function ClubsDirectoryView({ clubs, loadingClubs, cardAlerts, onToggleFollow, c
   );
 }
 
+/**
+ * Main authenticated dashboard coordinating feeds, club directory, profile,
+ * and Organisation Studio with per-card inline alerts and live search filtering.
+ */
 export default function Dashboard({ OrganisationStudio }) {
   const { user, role, logout } = useAuth();
   const navigate = useNavigate();
@@ -469,6 +496,7 @@ export default function Dashboard({ OrganisationStudio }) {
   const defaultTab = role === "organisation" ? "studio" : role === "admin" ? "profile" : "discover";
   const [activeTab, setActiveTab] = useState(defaultTab);
   const [searchQuery, setSearchQuery] = useState("");
+  // Cache each feed tab separately so switching tabs renders immediately while refreshing
   const [feedCache, setFeedCache] = useState({ discover: null, following: null, saved: null });
   const [upcomingEvents, setUpcomingEvents] = useState([]);
   const [loadingEvents, setLoadingEvents] = useState(true);
@@ -476,10 +504,12 @@ export default function Dashboard({ OrganisationStudio }) {
   const [loadingClubs, setLoadingClubs] = useState(true);
   const [cardAlerts, setCardAlerts] = useState({});
 
+  // Reset active tab if the logged-in role changes
   useEffect(() => {
     setActiveTab(role === "organisation" ? "studio" : role === "admin" ? "profile" : "discover");
   }, [role]);
 
+  // Display a temporary inline alert scoped to a single post or club card (auto-clears after 4s)
   const setCardAlert = (id, alertObj) => {
     setCardAlerts((prev) => ({ ...prev, [id]: alertObj }));
     setTimeout(() => {
@@ -491,6 +521,7 @@ export default function Dashboard({ OrganisationStudio }) {
     }, 4000);
   };
 
+  // Fetch Today & Tomorrow upcoming events for the right rail and notification popover
   const fetchUpcomingEvents = async () => {
     try {
       const res = await fetch(`${API_BASE_URL}/api/posts/upcoming-events`, {
@@ -507,6 +538,7 @@ export default function Dashboard({ OrganisationStudio }) {
     }
   };
 
+  // Fetch posts for a specific feed tab ('discover', 'following', or 'saved')
   const fetchFeed = async (tab) => {
     try {
       const res = await fetch(`${API_BASE_URL}/api/posts/feed?tab=${tab}`, {
@@ -521,6 +553,7 @@ export default function Dashboard({ OrganisationStudio }) {
     }
   };
 
+  // Fetch active campus organisations along with follower counts and follow state
   const fetchClubs = async () => {
     try {
       const res = await fetch(`${API_BASE_URL}/api/organisations`, {
@@ -564,6 +597,7 @@ export default function Dashboard({ OrganisationStudio }) {
     navigate("/");
   };
 
+  // Submit a student's vote on a poll option and refresh the active feed
   const handleVote = async (postId, optionId) => {
     try {
       const res = await fetch(`${API_BASE_URL}/api/posts/${postId}/vote`, {
@@ -581,6 +615,7 @@ export default function Dashboard({ OrganisationStudio }) {
     }
   };
 
+  // Toggle RSVP registration for an event and refresh both feed and upcoming spotlight
   const handleRegisterEvent = async (postId) => {
     try {
       const res = await fetch(`${API_BASE_URL}/api/posts/${postId}/register`, {
@@ -638,6 +673,7 @@ export default function Dashboard({ OrganisationStudio }) {
     }
   };
 
+  // Patch a post in-place across all cached feed tabs after like/save mutations
   const updatePostAcrossFeeds = (postId, updater) => {
     setFeedCache((prev) => {
       const next = { ...prev };
@@ -691,6 +727,7 @@ export default function Dashboard({ OrganisationStudio }) {
     }
   };
 
+  // Client-side search filtering across posts, clubs, and upcoming events
   const normalizedQuery = searchQuery.trim().toLowerCase();
   const activeFeedPosts = feedCache[activeTab];
   const loadingPosts = activeFeedPosts === null;

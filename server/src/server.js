@@ -9,6 +9,7 @@ require("dotenv").config();
 
 const app = require("./app");
 const connectDB = require("./config/db");
+const { connectRedis } = require("./config/redis");
 
 // Set port from environment variable, fallback to 5050 if not specified
 const PORT = process.env.PORT || 5050;
@@ -19,6 +20,9 @@ const PORT = process.env.PORT || 5050;
 const startServer = async () => {
   // Connect to MongoDB Atlas
   await connectDB();
+
+  // Connect to Redis if REDIS_URL is configured (graceful fallback to memory store otherwise)
+  await connectRedis();
 
   // Start listening for incoming requests
   app.listen(PORT, () => {

@@ -17,20 +17,21 @@ const {
 } = require("../controllers/authController");
 
 const { protect, authorize } = require("../middleware/auth");
+const { authRateLimiter, otpRateLimiter } = require("../middleware/rateLimiter");
 
 // ------------------------------------------------------------------------------
 // Public Routes
 // ------------------------------------------------------------------------------
 
-// Student Registration & Login
-router.post("/student/register", registerStudent);
-router.post("/student/login", loginStudent);
+// Student Registration & Login (IP-based rate limit against brute-force/spam)
+router.post("/student/register", authRateLimiter, registerStudent);
+router.post("/student/login", authRateLimiter, loginStudent);
 
 // Organisation Login
-router.post("/organisation/login", loginOrganisation);
+router.post("/organisation/login", authRateLimiter, loginOrganisation);
 
 // Admin Login
-router.post("/admin/login", loginAdmin);
+router.post("/admin/login", authRateLimiter, loginAdmin);
 
 // Logout (clears cookie)
 router.post("/logout", logout);
@@ -42,11 +43,12 @@ router.post("/logout", logout);
 // Get current session info (requires valid cookie)
 router.get("/me", protect, getMe);
 
-// Organisation password change (first-login requirement)
+// Organisation password change (first-login requirement, per-user rate limit)
 router.post(
   "/organisation/change-password",
   protect,
   authorize("organisation"),
+  otpRateLimiter,
   changeOrganisationPassword
 );
 

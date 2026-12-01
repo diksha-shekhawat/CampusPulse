@@ -4,6 +4,9 @@
 // Renders a single campus post ('normal', 'poll', or 'event') in the feed
 // with live interactive voting, event RSVP, likes, and bookmarking.
 
+/**
+ * Format an ISO timestamp into a concise relative string (e.g., "5m ago", "2d ago").
+ */
 function formatRelativeTime(dateInput) {
   if (!dateInput) return "";
   const date = new Date(dateInput);
@@ -18,6 +21,10 @@ function formatRelativeTime(dateInput) {
   return date.toLocaleDateString("en-IN", { day: "numeric", month: "short" });
 }
 
+/**
+ * Renders a feed card for 'normal', 'poll', or 'event' posts with optional
+ * Cloudinary media, interactive student controls, and inline feedback alerts.
+ */
 export default function PostCard({
   post,
   cardAlert,
@@ -30,6 +37,7 @@ export default function PostCard({
   const orgName = post.organisationId?.name || "Campus Organisation";
   const orgCategory = post.organisationId?.category || "Student Organisation";
   const orgInitial = orgName.charAt(0).toUpperCase();
+  // Lock RSVP actions once an event's end timestamp has passed
   const isPastEvent = post.type === "event" && post.event?.endAt && new Date(post.event.endAt) < new Date();
 
   return (

@@ -8,8 +8,10 @@ import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 
+// LocalStorage key used to persist the user's remembered login identifier & role
 const REMEMBER_STORAGE_KEY = "campuspulse_remembered_login";
 
+// Role-specific UI metadata for the unified login & recovery switcher
 const ROLE_CONFIG = {
   student: {
     key: "student",
@@ -34,6 +36,9 @@ const ROLE_CONFIG = {
   }
 };
 
+/**
+ * Renders an inline SVG icon corresponding to the selected account role.
+ */
 function RoleIcon({ roleKey }) {
   if (roleKey === "student") {
     return (
@@ -61,6 +66,9 @@ function RoleIcon({ roleKey }) {
   );
 }
 
+/**
+ * Shared login button arrow icon used on landing, auth headers, and submit buttons.
+ */
 export function LoginButtonIcon() {
   return (
     <svg className="landing-login-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -108,6 +116,9 @@ function EyeToggleIcon({ visible }) {
   );
 }
 
+/**
+ * Shared top header bar for full-bleed landing and authentication pages.
+ */
 export function AuthBrandHeader({ rightContent, className = "auth-header" }) {
   return (
     <header className={className}>
@@ -123,6 +134,9 @@ export function AuthBrandHeader({ rightContent, className = "auth-header" }) {
   );
 }
 
+/**
+ * Centered branding title and flame divider inside the glassmorphism auth card.
+ */
 function AuthCardHeading({ subtitle = "Connect • Interact • Belong" }) {
   return (
     <div className="auth-card-head">
@@ -141,6 +155,10 @@ function AuthCardHeading({ subtitle = "Connect • Interact • Belong" }) {
   );
 }
 
+/**
+ * Safely read remembered login credentials (role + identifier) from localStorage.
+ * Passwords are never stored in browser storage.
+ */
 function loadRememberedLogin() {
   try {
     const raw = localStorage.getItem(REMEMBER_STORAGE_KEY);
@@ -192,11 +210,13 @@ export function LoginPage({ initialRole = "student" }) {
 
   const activeConfig = ROLE_CONFIG[selectedRole] || ROLE_CONFIG.student;
 
+  // Navigate to the matching role login URL while replacing history entry
   const handleRoleSwitch = (roleKey) => {
     if (roleKey === selectedRole) return;
     navigate(ROLE_CONFIG[roleKey].route, { replace: true });
   };
 
+  // Clear saved identifier immediately when user unchecks "Remember Me"
   const handleRememberChange = (checked) => {
     setRememberMe(checked);
     if (!checked) {
@@ -208,6 +228,7 @@ export function LoginPage({ initialRole = "student" }) {
     }
   };
 
+  // Validate inputs, submit role-specific credentials, and persist Remember Me preference
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
@@ -225,6 +246,7 @@ export function LoginPage({ initialRole = "student" }) {
 
     setLoading(true);
     try {
+      // Organisations sign in with organisationId; students and admins use email
       const credentials =
         selectedRole === "organisation"
           ? { organisationId: trimmedId, password }
@@ -381,10 +403,12 @@ export function RegisterPage() {
   const { registerStudent } = useAuth();
   const navigate = useNavigate();
 
+  // Update controlled student registration form state
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
+  // Submit student registration and redirect to dashboard upon auto-login
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
@@ -539,6 +563,7 @@ export function ForgotPasswordPage() {
   const [checked, setChecked] = useState(false);
   const [error, setError] = useState("");
 
+  // Show role-specific admin/IT helpdesk recovery instructions after identifier check
   const handleContinue = (e) => {
     e.preventDefault();
     setError("");
