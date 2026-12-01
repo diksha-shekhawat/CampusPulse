@@ -35,17 +35,20 @@ const sendTokenResponse = (account, role, statusCode, res, message = "Success") 
   const token = generateToken(account._id, role);
 
   // Cookie options
+  // Cookie options
   const cookieOptions = {
     // 7 days in milliseconds
     expires: new Date(Date.now() + TOKEN_EXPIRE_DAYS * 24 * 60 * 60 * 1000),
-    // Viva Point: httpOnly prevents client-side JS from accessing the cookie (XSS protection)
+
+    // Prevent JavaScript access to the cookie
     httpOnly: true,
-    // SameSite protects against CSRF attacks
-    sameSite: "lax",
-    // Only send over HTTPS in production
+
+    // Allow cross-site cookies in production
+    sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+
+    // HTTPS required for cross-site cookies
     secure: process.env.NODE_ENV === "production"
   };
-
   // Safe user representation (without passwordHash)
   const safeData = account.toJSON ? account.toJSON() : account;
 
